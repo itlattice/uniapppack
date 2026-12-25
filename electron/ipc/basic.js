@@ -169,6 +169,17 @@ function initBasicIpcHandlers() {
     const logFile = path.join(app.getPath('userData'), 'packlog.log');
     fs.appendFileSync(logFile, content, 'utf8');
   })
+  ipcMain.handle('save-pack-result-log', async (event, content) => {
+    const logDir = path.join(app.getPath('userData'), 'pack-logs')
+    await fsPro.mkdir(logDir, { recursive: true })
+    const logFile = path.join(logDir, `pack-${Date.now()}-${require('crypto').randomBytes(6).toString('hex')}.txt`)
+    await fsPro.writeFile(logFile, content, { encoding: 'utf8', flag: 'wx' })
+    return logFile
+  })
+  ipcMain.handle('open-pack-result-path', async (event, targetPath) => {
+    const error = await shell.openPath(targetPath)
+    if (error) throw new Error(error)
+  })
   ipcMain.handle('appPath',async (event)=>{
     const appDir = path.dirname(app.getPath('exe'));
     return appDir;
